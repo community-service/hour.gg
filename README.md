@@ -20,12 +20,13 @@ Do you like how Community Service Hour is produced? Here is our tech stack:
 
 ## Running the site locally
 
-This is a Jekyll site. The system ruby's bundler install is broken (homebrew's `bundler-2.6.9` gem is missing its files even though the gemspec is present), so use [rbenv](https://github.com/rbenv/rbenv) with ruby 3.3.6 instead, which already has a working jekyll and bundler.
+This is a Jekyll site. The system ruby's bundler install is broken (homebrew's `bundler-2.6.9` gem is missing its files even though the gemspec is present), so use [rv](https://github.com/spinel-coop/rv). [.ruby-version](.ruby-version) holds the GitHub Pages series, and `rv` installs the latest patch of that series.
 
 ```sh
-rbenv local 3.3.6 # only needed once; writes .ruby-version
-export PATH="$HOME/.rbenv/shims:$PATH"
-bundle exec jekyll serve
+brew install rv
+rv ruby install
+rv run bundle install
+rv run bundle exec jekyll serve
 ```
 
 Then open <http://127.0.0.1:4000>.
@@ -48,4 +49,4 @@ rv run bundle exec jekyll serve --port 4009
 
 ## References
 
-1. This project is built based on [best practices documented in github-pages-template](https://github.com/fulldecent/github-pages-template), commit 7f01f52a68a7480c4df8841be7fc2614d60ca930. The lint workflow is that commit's .github/workflows/lint.yml. Jekyll build scripts from the template are omitted. Markdownlint also turns off a single top heading, emphasis used as a heading, spaces inside link text, and a required first-line heading, because the episode notes already use those forms. `.prettierignore` lists `assets/upcoming-episodes.json` because that file is Liquid, not JSON.
+1. This project is built based on [best practices documented in github-pages-template](https://github.com/fulldecent/github-pages-template), release 1.9.1. The lint workflow is that commit's .github/workflows/lint.yml. Jekyll build scripts from the template are omitted. Markdownlint also turns off a single top heading, emphasis used as a heading, spaces inside link text, and a required first-line heading, because the episode notes already use those forms. `.prettierignore` lists `assets/upcoming-episodes.json` because that file is Liquid, not JSON.
