@@ -33,7 +33,7 @@ jobs:
       - name: Set up Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.3.6"
+          ruby-version: .ruby-version # Pages series; setup-ruby installs the latest patch of that series on the runner
           bundler-cache: true
 
       - name: Build site
