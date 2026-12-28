@@ -73,8 +73,11 @@ After each extraction, run focused checks before encoding another clip:
 - Use `ffprobe` to verify a nonzero duration at or below 30.000 seconds and the expected H.264 video and AAC audio streams.
 - Decode the entire output with `ffmpeg -v error -xerror -i "$CLIP" -f null -` and require a successful exit.
 - Inspect the start, finish, and any splice for complete speech and a coherent, faithful excerpt. Use local playback if available. Structural probes cannot establish editorial quality; disclose if playback review was unavailable.
+- Check the picture, audio, and any existing captions for private information before sharing. Follow [draft-video's screen and plate review](../draft-video/SKILL.md#catalog-screen-picture-and-plates) when the clip includes screen material. Do not share an unverified clip.
 
 If an output exceeds 30 seconds, adjust the planned cut to a natural earlier ending and regenerate only that run's output, then repeat the checks. Do not relax the duration limit. If encoding or validation cannot be completed, stop, report the exact failure and any partial outputs, and do not claim success or move source files to bypass it.
+
+If a different layout is requested, reframe around the subject and check that text is readable at the intended viewing size. Use a vertical crop or a plate with fewer lines and larger type when a wide screen cannot be read in portrait. Keep the picture matched to the words. Review the rendered result, including transitions and redactions; do not change the default source framing without a request.
 
 ## Write descriptions and hashtags
 

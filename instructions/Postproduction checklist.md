@@ -46,6 +46,8 @@ Cut the video, add chapter markers and save the artifacts.
 
 Use Pixelmator Pro's YouTube poster templates.
 
+Size should be 1400x1400–3000x3000.
+
 - [ ] Save to `Produced full episodes`
   - [ ] `YYYY-MM-DD-episode-###.pxd` save as
   - [ ] `YYYY-MM-DD-episode-###.png` export

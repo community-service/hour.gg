@@ -5,9 +5,9 @@ description: "Reference for automating the main episode cut: transcribe by short
 
 # Draft video
 
-This is a collected procedure, not a finished pipeline. It was proven on a one-hour mono audio interview, and its audio steps are written for audio. The last section says what changes for a picture. Take the approach, and adapt it. There is no `draft-video.sh` yet.
+This is a collected procedure, not a finished pipeline. Its audio assembly was proven on a one-hour mono audio interview. The picture workflow also draws on a multi-camera recording with a screen recapture. Take the approach, and adapt it. There is no `draft-video.sh` yet.
 
-The source stays untouched. Every time below, until the finished file exists, is a time on that source. The transcript that ships with the episode is a new transcript of the finished file.
+The source stays untouched. Record which source and clock each time belongs to. The transcript that ships with the episode is a new transcript of the finished file.
 
 ## Tools
 
@@ -15,6 +15,30 @@ The source stays untouched. Every time below, until the finished file exists, is
 - whisper.cpp at `~/Developer/whisper.cpp/build/bin/whisper-cli`, with `models/ggml-medium.en.bin` next to it. [draft-vtt](../draft-vtt/SKILL.md) uses the same install. `whisper-cli` reads flac, mp3, ogg, and wav, and not m4a or mp4, so decode first. A smaller model is enough for a twelve second spot check, and not for a transcript you publish.
 - [scripts/assemble_cuts.py](scripts/assemble_cuts.py) reads a csv of keeps and writes one audio file.
 - [scripts/rms.py](scripts/rms.py) prints the level of each 20 ms frame, to find the gap between two words.
+
+## Inventory the sources
+
+Before editing, probe each recording for duration, frame rate, dimensions, audio and video stream start times, and color properties. Watch enough of each source to establish whether its picture and sound are usable; a file with a video stream can still contain a black screen. Record the take, device or angle, useful picture and sound, and intended use. Keep the recordings unchanged.
+
+Listen for spoken instructions to the editor as well as the story. Record those instructions before cutting them out. Keep the raw timed transcript with its fillers and corrections separate from any cleaned reading transcript. Check facts and changing numbers against their authoritative source rather than treating an approximate spoken number or generated transcript as the source of truth.
+
+For each story beat, make a paper edit with the source and time of the voice and the intended picture: camera angle, screen segment, still, or rendered plate. Note repeated or abandoned takes and the reason for a proposed cut. The paper edit is a plan; the accepted keep ranges and the source-clock edges below remain the cut list.
+
+## Align takes and angles
+
+Pick a primary voice and picture for each take. Where the recordings share sound, find a distinctive spoken landmark and record its time on each source. Write the offset as an equation, including its sign, such as `screen time = narration time + 2.0 s`; check it against another landmark. Creation dates and audio-correlation peaks are hints, not proof: a repeated phrase can produce a plausible wrong match. If a source has no shared landmark, mark its alignment as unverified until other evidence settles it. If the screen recording failed, a later recapture can cover the same story beat without pretending its clock is synchronized to the earlier take.
+
+Check lip sync near the beginning, middle, and end of each take and again in the rendered output, including after joins. A stream start offset is not necessarily the same as a voice-to-mouth offset. If an offset changes over time, do not apply one correction blindly. Record any correction and its sign on the sync sheet, apply it consistently to the voice and its captions, and review the result. If the recordings have different color spaces, match the angles for the delivery color space and compare actual frames; do not apply one recording's color settings to another by assumption.
+
+## Catalog screen picture and plates
+
+For each usable screen beat, record an id, source file, source in and out times, subject, crop rectangle `x, y, width, height` in source pixels, margin, and required redactions. Crop to the window, table, or paragraph that illustrates the voice, rather than shrinking the whole desktop. Keep the window's native shape in its layout slot. Check that the crop and margin stay within the source frame and that the type is readable at delivery size.
+
+Make a plate when the source screen is unreadable, unsafe, or missing. A plate can be a redacted excerpt, a table, or a rendered passage from source material. Keep a register of its source, redactions, landscape and any vertical exports, and where each export is used. Use accurate, checked data, and highlight the item the voice names. Show the relevant screen or plate when the speaker names it, and switch when the subject changes.
+
+When a layout calls for the speaker and a plate together, use a split view or an inset without obscuring the important text. Preview the transition into and out of each layout. If using a rounded camera mask with ffmpeg, apply the mask before dynamically scaling the picture: changing the frame size into `alphamerge` failed on the multi-camera edit.
+
+Treat all raw screens, transcripts, and intermediate stills as potentially private. Record the redaction rules for this production, including names, addresses, contact details, and secret URLs where applicable. Redact before a crop or plate is eligible for a public cut. For moving picture, inspect every frame in each flagged span and cover the sensitive content throughout; a box checked on one still is not proof that it covers a moving window. Check the finished video and every derived still or short as well, including audio and captions. Prefer a safe rendered plate or omit the picture when a redaction cannot be verified. Do not publish an unverified asset.
 
 ## Transcribe the whole source once
 
@@ -125,6 +149,12 @@ Failures seen on the test file, and the fix for each:
 
 Change the csv and assemble again from the source. Never encode the finished file a second time to repair a cut.
 
+## Review picture against the voice
+
+Watch the rendered cut, not just the source and the edit list. Keep a review table with the finished time, what was seen or heard, the source and source time checked, and the change needed. Check that the picture illustrates the current sentence, text is legible, captions say what was spoken, facts match their source, and cuts leave complete words and sentences. Review layout transitions, full-screen and inset views, and the beginning and ending of the film.
+
+After changing a keep range, sync correction, or picture, rebuild the affected outputs and review them again. Regenerate or retime chapters and captions on the finished clock. Recheck dependent shorts and stills when their source or redactions change, following [draft-shorts](../draft-shorts/SKILL.md) for existing outputs. A successful encode or probe does not replace playback and visual privacy review; report any review that could not be completed.
+
 ## Master the voice once
 
 Speech only. The filter runs inside the one pcm-to-aac encode:
@@ -169,7 +199,7 @@ ffmpeg -y -v error -i FINISHED.m4a -i chapters.ffmeta -map_metadata 1 -map_chapt
 The decisions above are about words, and they stay. The clock changes. `assemble_cuts.py` does not touch the picture.
 
 - Measure both streams before you trust one clock. The test audio file started at 0.044 s, and a video file can start the picture and the sound at different times. `ffprobe -show_entries stream=codec_type,start_time` tells you. Cut both on one timeline, after those start times are known. Word slices still come from the audio.
-- Snap every in-point and out-point to a frame, then put the audio cut on that same time. A frame at 24 fps is 21 ms. If the picture snaps to the frame and the sound stays on a sample somewhere else, the join is a different moment for each. Do this the same way on every cut.
+- Snap every in-point and out-point to a frame, then put the audio cut on that same time. A frame at 24 fps is about 42 ms. If the picture snaps to the frame and the sound stays on a sample somewhere else, the join is a different moment for each. Do this the same way on every cut.
 - Decode once, cut by frame index, join, encode once. A filter graph of one trim per keep failed on audio and will fail harder on picture. Use `-ss` after `-i` for the slice checks, and cut the decoded frames for the assembly.
 - The picture crossfade and the sound crossfade are the same length. If one is 0.08 s and the other is 0.12 s, the voice and the mouth land apart by 40 ms at every join, and the error stacks. ffmpeg's picture fade is `xfade`.
 - A mute with a picture: hold the frame or dip for the same duration as the silence. Do not delete the sentence, and do not let the crossfade uncover the word.
